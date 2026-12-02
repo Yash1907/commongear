@@ -1,0 +1,946 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CommonGear API",
+    "version": "0.1.0",
+    "description": "Equipment lending. Production uses OIDC sessions. Demo headers work only in explicit loopback demo mode."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Database health and demo flag",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/config": {
+      "get": {
+        "summary": "Public frontend configuration",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/me": {
+      "get": {
+        "summary": "Current signed-in member",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          }
+        }
+      }
+    },
+    "/api/organizations": {
+      "get": {
+        "summary": "Organizations the current member belongs to",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create an organization and become its owner",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "slug"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orgs/{org}/assets": {
+      "get": {
+        "summary": "List scoped equipment and interval availability",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "include_disabled",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Managers only"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          }
+        }
+      },
+      "post": {
+        "summary": "Manager creates an individually tracked asset",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orgs/{org}/assets/{asset}": {
+      "put": {
+        "summary": "Manager edits or pauses an asset",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "asset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orgs/{org}/reservations": {
+      "get": {
+        "summary": "List own reservations; managers may request all=true",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Managers only"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create or replay an idempotent booking",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          },
+          "201": {
+            "description": "Reservation created"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Booking"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orgs/{org}/reservations/{id}/{action}": {
+      "post": {
+        "summary": "Cancel, approve, checkout, return, or accept an offer",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orgs/{org}/events": {
+      "get": {
+        "summary": "Reservation event history, scoped to permissions",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          }
+        }
+      }
+    },
+    "/api/orgs/{org}/notifications": {
+      "get": {
+        "summary": "Current member in-app updates",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          }
+        }
+      }
+    },
+    "/api/orgs/{org}/settings": {
+      "put": {
+        "summary": "Manager updates organization borrowing rules",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "timezone": {
+                    "type": "string"
+                  },
+                  "approval_required": {
+                    "type": "boolean"
+                  },
+                  "max_duration_hours": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "name",
+                  "timezone",
+                  "approval_required",
+                  "max_duration_hours"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orgs/{org}/inventory/import": {
+      "post": {
+        "summary": "Atomic manager CSV inventory import; at most 100 rows",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "csv": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "csv"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orgs/{org}/export": {
+      "get": {
+        "summary": "Manager exports scoped data archive",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          }
+        }
+      }
+    },
+    "/api/orgs/{org}/invitations": {
+      "post": {
+        "summary": "Manager creates email-bound seven-day invitation",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email",
+                  "role"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invitations/accept": {
+      "post": {
+        "summary": "Accept invitation for current verified email",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "get": {
+        "summary": "Start OIDC authorization code flow",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          },
+          "302": {
+            "description": "Browser redirect"
+          }
+        },
+        "security": []
+      }
+    },
+    "/auth/callback": {
+      "get": {
+        "summary": "Verify state, PKCE and signed OIDC identity",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          },
+          "302": {
+            "description": "Browser redirect"
+          }
+        },
+        "security": []
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "summary": "Delete session and clear cookie",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Missing or expired identity"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "409": {
+            "description": "Conflict with reservation state, interval, or idempotency fingerprint"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-commongear"
+      }
+    },
+    "schemas": {
+      "Booking": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "start",
+          "end"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "waitlist": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "AssetInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "category",
+          "tag",
+          "location",
+          "icon",
+          "enabled"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "session": []
+    }
+  ]
+}

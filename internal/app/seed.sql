@@ -1,0 +1,11 @@
+
+INSERT INTO users(id,name,email) VALUES('00000000-0000-0000-0000-000000000001','Alex Morgan','alex@example.test'),('00000000-0000-0000-0000-000000000002','Sam Rivera','sam@example.test'),('00000000-0000-0000-0000-000000000003','Jordan Lee','jordan@example.test') ON CONFLICT DO NOTHING;
+INSERT INTO organizations(id,name,slug,approval_required) VALUES('10000000-0000-0000-0000-000000000001','Northlight Photo Club','northlight',false),('10000000-0000-0000-0000-000000000002','Trail Collective','trail',true),('10000000-0000-0000-0000-000000000003','Neighborhood Tool Library','tools',false) ON CONFLICT DO NOTHING;
+INSERT INTO memberships SELECT o.id,u.id,CASE WHEN u.name='Sam Rivera' THEN 'manager' ELSE 'borrower' END FROM organizations o CROSS JOIN users u ON CONFLICT DO NOTHING;
+INSERT INTO assets(id,org_id,name,category,description,tag,location,icon) VALUES
+('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','Mirrorless camera kit','Cameras','Camera body, standard zoom, two batteries and a carry case. Return all components together.','CAM-001','Arts building · Equipment desk','camera'),
+('20000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001','Portable audio recorder','Audio','Handheld stereo recorder with windscreen. Bring your own memory card.','AUD-002','Arts building · Equipment desk','audio'),
+('20000000-0000-0000-0000-000000000003','10000000-0000-0000-0000-000000000001','LED lighting panel','Lighting','Dimmable light with stand, diffuser and power adapter.','LGT-003','Arts building · Equipment desk','light'),
+('20000000-0000-0000-0000-000000000004','10000000-0000-0000-0000-000000000001','Travel tripod','Accessories','Compact aluminum tripod with quick-release plate.','ACC-004','Arts building · Equipment desk','tripod'),
+('20000000-0000-0000-0000-000000000005','10000000-0000-0000-0000-000000000002','Backpacking tent','Camping','Two-person tent with poles, stakes and rainfly. Manager approval required.','TNT-001','Outdoor gear room','tent'),
+('20000000-0000-0000-0000-000000000006','10000000-0000-0000-0000-000000000003','Cordless drill','Power tools','Drill, charger and two batteries. Eye protection required.','DRL-001','Community workshop','drill') ON CONFLICT DO NOTHING;

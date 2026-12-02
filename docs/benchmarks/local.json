@@ -1,0 +1,44 @@
+{
+  "timestamp_utc": "2026-12-02T19:29:46.605740+00:00",
+  "environment": {
+    "os": "Windows",
+    "architecture": "AMD64",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "python": "3.14.5",
+    "database": "Local PostgreSQL 18.7",
+    "transport": "loopback HTTP; Go API; Python threaded load generator"
+  },
+  "results": [
+    {
+      "scenario": "competing_bookings",
+      "requests": 100,
+      "workers": 20,
+      "statuses": {
+        "201": 1,
+        "409": 99
+      },
+      "unique_reservations": 1,
+      "elapsed_seconds": 0.226,
+      "requests_per_second": 442.9,
+      "p50_ms": 15.0,
+      "p95_ms": 97.48,
+      "p99_ms": 130.09
+    },
+    {
+      "scenario": "idempotent_replays",
+      "requests": 100,
+      "workers": 20,
+      "statuses": {
+        "200": 99,
+        "201": 1
+      },
+      "unique_reservations": 1,
+      "elapsed_seconds": 0.045,
+      "requests_per_second": 2219.0,
+      "p50_ms": 7.01,
+      "p95_ms": 10.43,
+      "p99_ms": 12.26
+    }
+  ],
+  "limitations": "Small synthetic workload on one developer laptop, includes client overhead and contention. Not a production capacity or real-user claim."
+}
