@@ -68,5 +68,5 @@ superuser/BYPASSRLS connections. Demo headers are ignored outside explicitly ena
 ## Migrations
 
 Embedded SQL files have ordered versions and SHA-256 checksums, applied transactionally under
-an advisory lock. Applied files cannot be edited silently; add a new migration. Production
+an advisory lock. Line endings are normalized for Windows/Linux portability; legacy CRLF-only hashes are adopted. Applied content cannot be edited silently; add a new migration. Production
 migrations run via `go run ./cmd/migrate` with admin credentials; runtime uses a separate login.

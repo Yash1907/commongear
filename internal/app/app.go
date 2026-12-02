@@ -59,13 +59,21 @@ func Migrate(ctx context.Context, db *pgxpool.Pool) error {
 		return e
 	}
 	for i, sql := range []string{schema, schema2, schema3} {
+		sql = strings.ReplaceAll(sql, "\r\n", "\n")
 		h := sha256.Sum256([]byte(sql))
 		sum := hex.EncodeToString(h[:])
 		var old string
 		e = tx.QueryRow(ctx, "SELECT sha256 FROM schema_migrations WHERE version=$1", i+1).Scan(&old)
 		if e == nil {
 			if old != sum {
-				return fmt.Errorf("migration %d checksum differs; add a new migration", i+1)
+				// Adopt legacy Windows checksums only when the content differs solely by line endings.
+				legacy := sha256.Sum256([]byte(strings.ReplaceAll(sql, "\n", "\r\n")))
+				if old != hex.EncodeToString(legacy[:]) {
+					return fmt.Errorf("migration %d checksum differs; add a new migration", i+1)
+				}
+				if _, e = tx.Exec(ctx, "UPDATE schema_migrations SET sha256=$2 WHERE version=$1", i+1, sum); e != nil {
+					return e
+				}
 			}
 			continue
 		}
