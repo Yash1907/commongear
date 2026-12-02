@@ -112,8 +112,9 @@ func TestRestrictedRuntimeRole(t *testing.T) {
 		t.Fatal(e)
 	}
 	role := "cg_runtime_test"
+	password := token()
 	db.Exec(ctx, "DROP ROLE IF EXISTS "+role)
-	if _, e = db.Exec(ctx, "CREATE ROLE "+role+" LOGIN INHERIT"); e != nil {
+	if _, e = db.Exec(ctx, "CREATE ROLE "+role+" LOGIN INHERIT PASSWORD '"+password+"'"); e != nil {
 		t.Fatal(e)
 	}
 	defer db.Exec(ctx, "DROP ROLE "+role)
@@ -125,6 +126,7 @@ func TestRestrictedRuntimeRole(t *testing.T) {
 		t.Fatal(e)
 	}
 	config.ConnConfig.User = role
+	config.ConnConfig.Password = password
 	pool, e := pgxpool.NewWithConfig(ctx, config)
 	if e != nil {
 		t.Fatal(e)

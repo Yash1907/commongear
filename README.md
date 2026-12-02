@@ -23,7 +23,7 @@ All people and organizations in the demo are synthetic.
 
 ## Run locally
 
-Install Go 1.25+, Node 22.12+ and PostgreSQL 18 (or Docker for the database).
+Install Go 1.27.4+, Node 22.12+ and PostgreSQL 18 (or Docker for the database).
 
 ```sh
 docker compose up -d db
