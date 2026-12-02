@@ -13,6 +13,7 @@
 ## Verified locally
 - Real PostgreSQL integration tests: competing and duplicate bookings, adjacent intervals,
   tenant reads/writes, borrower authorization, waitlist expiry, rollback/outbox replay and migrations.
+- Go 1.27.4 and updated dependencies: govulncheck reports no reachable vulnerabilities.
 - Signed-token local OIDC fixture: issuer/audience/signature/nonce, PKCE, state binding/replay,
   secure cookie attributes, session hashing and logout.
 - Desktop/mobile Chrome: booking/cancellation, organization-specific policies, inventory editing,
